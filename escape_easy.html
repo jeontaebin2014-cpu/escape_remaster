@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>비밀의 성 방탈출 게임</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding-top: 30px;
+        }
+        .story-box {
+            background-color: #2c3e50;
+            border: 2px dashed #f1c40f;
+            padding: 15px;
+            max-width: 500px;
+            margin: 0 auto 20px auto;
+            border-radius: 10px;
+            font-style: italic;
+        }
+        .box {
+            background-color: #34495e;
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            width: 350px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+        }
+        /* 이미지 스타일 추가 */
+        .room-img-container {
+            margin-bottom: 15px;
+        }
+        .room-img-container img {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 8px;
+            border: 2px solid #f1c40f;
+            height: 200px;
+            object-fit: cover;
+        }
+        .inventory {
+            margin-top: 15px;
+            background-color: #16a085;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        input {
+            padding: 10px;
+            width: 80%;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🔒 비밀의 마법성 방탈출</h1>
+    
+    <div class="story-box">
+        <p id="story-text">"눈을 떠보니 사방이 꽉 막힌 마법사의 방입니다. 책상 위에 낡은 일기장이 보입니다. 문을 열려면 10개의 수수께끼를 풀고 비밀 열쇠를 완성해야 합니다!"</p>
+    </div>
+
+    <div class="box">
+        <h2 id="stage-title">방 확인 중...</h2>
+        
+        <div class="room-img-container">
+            <img id="room-image" src="" alt="방 모습">
+        </div>
+
+        <p id="question">문제를 불러오는 중입니다.</p>
+        <input type="text" id="answer-input" placeholder="정답 입력">
+        <br>
+        <button onclick="checkAnswer()">정답 확인</button>
+
+        <div class="inventory">
+            <strong>🎒 획득한 단서 가방:</strong>
+            <p id="clue-list">아직 발견한 단서가 없습니다.</p>
+        </div>
+    </div>
+
+    <script>
+        // 각 문제 데이터에 어울리는 이미지 주소(img)를 추가했습니다.
+        const quizData = [
+            { q: "세계에서 가장 높은 산은 무엇일까요? (힌트: 000000산)", a: "에베레스트", clue: "🗺️ 먼지가 쌓인 '세계 지도'를 발견했습니다.", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400" },
+            { q: "대한민국의 수도는 어디일까요?", a: "서울", clue: "🔑 책상 서랍 속에서 '조그만 열쇠 조각'을 찾았습니다.", img: "https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=400" },
+            { q: "태양계에서 가장 큰 행성은 무엇일까요?", a: "목성", clue: "🔭 창문 옆에서 '망원경 렌즈'를 얻었습니다.", img: "https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?w=400" },
+            { q: "물(H2O)을 구성하는 두 원소는 수소와 '이것'입니다. 무엇일까요?", a: "산소", clue: "🧪 보글보글 끓는 '파란색 시약병'을 챙겼습니다.", img: "https://images.unsplash.com/photo-1532187863486-abf9d39d6618?w=400" },
+            { q: "조선시대의 성군으로, 훈민정음을 창제하신 왕은?", a: "세종대왕", clue: "📜 한글이 적힌 '오래된 양반의 문서'를 획득했습니다.", img: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?w=400" },
+            { q: "지구에서 가장 넓은 바다는 어디일까요?", a: "태평양", clue: "🧭 방향이 북쪽을 가리키는 '나침반'을 얻었습니다.", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400" },
+            { q: "일 년 중 낮이 가장 긴 날을 무엇이라고 할까요?", a: "하지", clue: "☀️ 뜨거운 태양 그림이 그려진 '액자 부품'을 찾았습니다.", img: "https://images.unsplash.com/photo-1504386106331-3e4e71712b38?w=400" },
+            { q: "곤충의 몸은 머리, 가슴, '이것'으로 나뉩니다. 무엇일까요?", a: "배", clue: "🐜 나비 모양의 '황금 장식품'을 발견했습니다.", img: "https://images.unsplash.com/photo-1470240731273-7821a6eeb6bd?w=400" },
+            { q: "빛의 3원색은 빨강, 초록, 그리고 무슨 색일까요?", a: "파랑", clue: "💎 스스로 빛을 내는 '신비한 푸른 보석'을 챙겼습니다.", img: "https://images.unsplash.com/photo-1599733589046-10c005739ef9?w=400" },
+            { q: "13과 5를 곱하면 얼마일까요?", a: "65", clue: "🔓 탈출문의 암호가 풀리는 소리가 들립니다!", img: "https://images.unsplash.com/photo-1510070112810-d4e9a46d9e91?w=400" }
+        ];
+
+        let currentStage = 0;
+        let gatheredClues = []; 
+
+        // 게임을 시작할 때 첫 번째 이미지를 보여주도록 수정했습니다.
+        function initGame() {
+            document.getElementById("stage-title").innerText = "첫 번째 방 (단서 1)";
+            document.getElementById("question").innerText = quizData[0].q;
+            document.getElementById("room-image").src = quizData[0].img;
+        }
+
+        function checkAnswer() {
+            const userInput = document.getElementById("answer-input").value.trim();
+            const correctAnswer = quizData[currentStage].a;
+
+            if (userInput === correctAnswer) {
+                gatheredClues.push(quizData[currentStage].clue);
+                document.getElementById("clue-list").innerHTML = gatheredClues.join("<br>");
+
+                currentStage++; 
+                
+                if (currentStage < quizData.length) {
+                    document.getElementById("story-text").innerText = `"좋습니다! 방 안의 비밀에 한 걸음 더 가까워졌습니다. 다음 수수께끼가 나타납니다."`;
+                    document.getElementById("stage-title").innerText = "단서 " + (currentStage + 1);
+                    document.getElementById("question").innerText = quizData[currentStage].q;
+                    
+                    // 다음 문제의 이미지로 새로고침합니다.
+                    document.getElementById("room-image").src = quizData[currentStage].img;
+                    
+                    document.getElementById("answer-input").value = ""; 
+                    alert("정답입니다! 방 안에서 새로운 단서를 발견했습니다.");
+                } else {
+                    document.getElementById("story-text").innerText = `"쾅! 모은 단서들이 하나로 합쳐지며 굳게 닫혀있던 마법성의 문이 활짝 열렸습니다. 당신은 탈출에 성공했습니다!"`;
+                    document.getElementById("stage-title").innerText = "🎉 탈출 성공!";
+                    document.getElementById("question").innerText = "축하합니다! 모든 수수께끼를 해결했습니다.";
+                    
+                    // 탈출 성공 시 보여줄 엔딩 이미지입니다.
+                    document.getElementById("room-image").src = "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=400";
+                    
+                    document.getElementById("answer-input").style.display = "none";
+                    document.querySelector("button").style.display = "none";
+                }
+            } else {
+                alert("틀렸습니다! 무언가 놓친 것이 없는지 다시 생각해보세요.");
+            }
+        }
+
+        initGame();
+    </script>
+
+</body>
+</html>
